@@ -131,6 +131,7 @@ jobs:
         cd bootable/recovery
         git fetch origin fox_16.0_wifidev
         git checkout fox_16.0_wifidev
+      working-directory: workspace
 
     - name: Set Swap Space
       uses: pierotofy/set-swap-space@master
