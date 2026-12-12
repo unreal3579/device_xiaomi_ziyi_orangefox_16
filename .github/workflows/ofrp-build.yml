@@ -108,7 +108,7 @@ jobs:
         echo "workspace-folder=$(pwd)" >> $GITHUB_OUTPUT
         git config --global user.name "unreal3579"
         git config --global user.email "unreal3579@bk.ru"
-        repo init --depth=1 -u https://gitlab.com/OrangeFox/Manifest.git -b "${{ github.event.inputs.FOX_BRANCH }}"
+        repo init --depth=1 -u https://gitlab.com/OrangeFox/Manifest.git -b fox_16.0
       id: pwd
 
     - name: Clone device tree
@@ -124,6 +124,13 @@ jobs:
       run: |
         repo sync -j$(nproc --all) --no-tags --current-branch
       working-directory: workspace
+
+    - name: Switch Recovery branch
+      if: github.event.inputs.FOX_BRANCH == 'fox_16.0_wifidev'
+      run: |
+        cd bootable/recovery
+        git fetch origin fox_16.0_wifidev
+        git checkout fox_16.0_wifidev
 
     - name: Set Swap Space
       uses: pierotofy/set-swap-space@master
