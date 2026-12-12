@@ -100,7 +100,7 @@ BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/vendor/etc/in
 # Keep ziyi's USB setup even when the common ramdisk overlay is copied last.
 BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/init.recovery.usb.rc $(TARGET_RECOVERY_ROOT_OUT)/init.recovery.usb.rc;
 
-BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/vendor/bin/hw/android.hardware.security.keymint-service-qti $(TARGET_RECOVERY_ROOT_OUT)/system/bin/android.hardware.security.keymint-service-qti
+BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/vendor/bin/hw/android.hardware.security.keymint-service-qti $(TARGET_RECOVERY_ROOT_OUT)/system/bin/android.hardware.security.keymint-service-qti;
 
 # Soong installs the example HAL's device manifest fragment under system/ in
 # recovery. Put it with the other device fragments for servicemanager.
