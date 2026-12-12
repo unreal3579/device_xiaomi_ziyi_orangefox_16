@@ -100,6 +100,8 @@ BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/vendor/etc/in
 # Keep ziyi's USB setup even when the common ramdisk overlay is copied last.
 BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/init.recovery.usb.rc $(TARGET_RECOVERY_ROOT_OUT)/init.recovery.usb.rc;
 
+BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/vendor/bin/hw/android.hardware.security.keymint-service-qti $(TARGET_RECOVERY_ROOT_OUT)/system/bin/android.hardware.security.keymint-service-qti
+
 # Soong installs the example HAL's device manifest fragment under system/ in
 # recovery. Put it with the other device fragments for servicemanager.
 BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/vendor/etc/vintf/manifest; \
@@ -110,5 +112,5 @@ BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/vendor/etc/
 BOARD_RECOVERY_IMAGE_PREPARE += sed -i 's/seclabel u:r:hal_fastboot_default:s0/seclabel u:r:recovery:s0/' \
     $(TARGET_RECOVERY_ROOT_OUT)/system/etc/init/android.hardware.fastboot-service.example_recovery.rc;
 
-TW_POST_DECRYPT_MODULES := "cnss_prealloc.ko cnss_nl.ko wlan_firmware_service.ko cnss_utils.ko icnss2.ko rmnet_perf.ko rmnet_shs.ko rmnet_aps.ko rmnet_offload.ko rmnet_perf_tether.ko rmnet_wlan.ko rmnet_core.ko rmnet_ctl.ko gsim.ko ipam.ko qca_cld3_qca6490.ko qca_cld3_qca6750.ko"
+TW_POST_DECRYPT_MODULES := "cnss_prealloc.ko cnss_nl.ko wlan_firmware_service.ko cnss_utils.ko icnss2.ko rmnet_perf.ko rmnet_shs.ko rmnet_aps.ko rmnet_offload.ko rmnet_perf_tether.ko rmnet_wlan.ko rmnet_core.ko rmnet_ctl.ko gsim.ko ipam.ko qca_cld3_qca6750.ko"
 #

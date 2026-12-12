@@ -30,6 +30,14 @@ on:
         type: choice
         options:
         - 'recovery'
+      FOX_BRANCH:
+        description: 'Ветка OrangeFox'
+        required: true
+        type: choice
+        options:
+        - 'fox_16.0'
+        - 'fox_16.0_wifidev'
+        default: 'fox_16.0'
       BUILD_JOBS:
         description: 'Число параллельных задач при сборке (-jN)'
         required: false
@@ -49,7 +57,7 @@ jobs:
     - name: Display Run Parameters
       run: |
         echo "::group::User Environment Variables"
-        echo "Manifest: https://gitlab.com/OrangeFox/Manifest.git (fox_16.0)"
+        echo "Manifest: https://gitlab.com/OrangeFox/Manifest.git (${{ github.event.inputs.FOX_BRANCH }})"
         echo "Device Tree URL: ${{ github.event.inputs.DEVICE_TREE_URL }}"
         echo "Device Tree Branch: ${{ github.event.inputs.DEVICE_TREE_BRANCH }}"
         echo "Device Path: ${{ github.event.inputs.DEVICE_PATH }}"
@@ -100,7 +108,7 @@ jobs:
         echo "workspace-folder=$(pwd)" >> $GITHUB_OUTPUT
         git config --global user.name "unreal3579"
         git config --global user.email "unreal3579@bk.ru"
-        repo init --depth=1 -u https://gitlab.com/OrangeFox/Manifest.git -b fox_16.0
+        repo init --depth=1 -u https://gitlab.com/OrangeFox/Manifest.git -b "${{ github.event.inputs.FOX_BRANCH }}"
       id: pwd
 
     - name: Clone device tree
@@ -157,6 +165,15 @@ jobs:
     - name: Building recovery
       run: |
         set +e
+
+        if [ "${{ github.event.inputs.FOX_BRANCH }}" = "fox_16.0_wifidev" ]; then
+        export FOX_WLAN_BUILD=1
+        echo "FOX_WLAN_BUILD=1 (WiFi Dev)"
+        else
+        unset FOX_WLAN_BUILD
+        echo "FOX_WLAN_BUILD is disabled"
+        fi
+
         export FOX_BUILD_DEVICE=ziyi
         source build/envsetup.sh
         set -e
