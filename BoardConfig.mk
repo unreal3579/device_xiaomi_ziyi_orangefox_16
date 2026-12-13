@@ -76,8 +76,8 @@ TW_LOAD_VENDOR_MODULES := "adsp_loader_dlkm.ko rproc_qcom_common.ko q6_dlkm.ko q
 qcom_q6v5_pas.ko qcom_esoc.ko qcom_sysmon.ko goodix_core.ko goodix_fod.ko \
 goodix_health.ko focaltech_fts.ko aw882xx_dlkm.ko leds-qpnp-vibrator-ldo.ko \
 qti_battery_charger_main.ko xiaomi_touch.ko hwmon.ko cnss_prealloc.ko cnss_utils.ko \
-cnss_nl.ko mi_cnss_statistic.ko cnss_plat_ipc_qmi_svc.ko wlan_firmware_service.ko \
-cnss2.ko qca_cld3_qca6490.ko qca_cld3_qca6750.ko qseecom-mod.ko synaptics_tcm_core_module.ko \
+cnss_nl.ko mi_cnss_statistic.ko wlan_firmware_service.ko \
+qseecom-mod.ko synaptics_tcm_core_module.ko \
 qpnp_pbs.ko qcom_hv_haptics.ko swr_dlkm.ko swr_haptics_dlkm.ko"
 
 # -------- from lineage DT -------------

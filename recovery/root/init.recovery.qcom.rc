@@ -30,13 +30,6 @@ import /init.recovery.qcom_decrypt.rc
 
 import /init.recovery.wifi.rc
 
-service setup-wlan-script /system/bin/setup_wlan.sh
-    user root
-    group root
-    disabled
-    oneshot
-    seclabel u:r:recovery:s0
-
 on init
     start boot-hal-1-2
 
@@ -62,10 +55,6 @@ on property:twrp.modules.loaded=true
     wait /sys/kernel/boot_adsp/boot
     write /sys/kernel/boot_adsp/boot 1
     wait /sys/class/power_supply/battery
-
-    chmod 0777 /system/bin/setup_wlan.sh
-    start setup-wlan-script
-
     start vendor.qti.vibrator
     umount /firmware
 #

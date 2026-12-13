@@ -1,102 +1,59 @@
-# OrangeFox WLAN for garnet
-#
-# IMPORTANT: nothing here runs at boot. The cnss2 / qca_cld3 modules are loaded
-# by the OrangeFox module loader and then sit idle ("deferred for calibration").
-#
-# When the user taps "Start WLAN", OrangeFox sets sys.fox.wlan.up=1 (see
-# Wlan::StartInitSupplicantService). That fires the on-block below, which brings
-# up the WLAN driver on demand and then starts the real wpa_supplicant service.
-# Doing the bring-up on demand instead of during init keeps it off the
-# boot-critical path so it can never stall/reboot recovery.
-#
-# This used to be a /system/bin/sh wrapper (mondrian_wlan_up.sh). It is now
-# native init builtins: `wait` replaces the poll loop and ${ro.boot.slot_suffix}
-# replaces getprop. Two things the shell version did cannot be expressed in
-# init's language, but neither is needed here:
-#   - the "skip if wlan0 already up" guard: StartInitSupplicantService already
-#     returns early when the service is running, so this block won't re-run.
-#   - the "skip /firmware mount if already mounted" guard: a redundant mount of
-#     an already-mounted point simply fails harmlessly.
 
-on property:twrp.firmware.mounted=true && property:ro.twrp.fastbootd=0
+# WLAN initialization for Xiaomi 13 Lite (ziyi)
+# Qualcomm WCN6750 / QCA6750
+
+# Start WLAN module loader after firmware is mounted.
+on property:twrp.modules.loaded=true && property:ro.twrp.fastbootd=0
     start wlan_setup
 
+# Start WPSS setup after WLAN modules are loaded.
 on property:twrp.wlan.drivers.loaded=true
-    write /dev/kmsg "[wlan] booting & starting vendor services"
+    write /dev/kmsg "[wlan] WLAN modules loaded"
+    setprop twrp.wlan.wpss.ready false
+    start fox-wpss-setup
 
-    wait /sys/kernel/icnss/wlan_en_delay 10
-    write /sys/kernel/icnss/wlan_en_delay 1000
+# Start vendor services after WPSS is running.
+on property:twrp.wlan.wpss.ready=true
+#    start vendor.rmt_storage
+#    start vendor.pd-mapper
+#    start vendor.pm-service
+    start fox-wlan-ready
+    write /dev/kmsg "[wlan] WPSS ready; vendor services held for test"
 
-    wait /sys/kernel/icnss/wpss_boot 10
-    write /sys/kernel/icnss/wpss_boot 1
+# Start PM proxy after PM service is running.
+#on property:init.svc.vendor.pm-service=running
+#    start vendor.pm-proxy
 
-    # NV/EFS storage bridge
-    start vendor.rmt_storage
-
-    # Peripheral Manager for modem/wcnss
-    start vendor.pd-mapper
-    start vendor.pm-service
-    start vendor.pm-proxy
-
-on post-fs-data
-    # WLAN management and calibration daemon
+# Start CNSS daemon after PM proxy is running.
+on property:init.svc.vendor.pm-proxy=running
     start vendor.cnss-daemon
 
-on property:sys.fox.wlan.up=1
-    write /dev/kmsg "[wlan] starting wpa_supplicant"
-    mkdir /tmp/recovery 0777 root root
-    mkdir /tmp/recovery/sockets 0777 root root
-
-    restart wpa_supplicant
-
-    # Reset so the next tap is a fresh 0->1 transition that re-fires this block.
-    setprop sys.fox.wlan.up 0
-
-on property:post.decrypt.modules=true
-    chmod 222 /sys/bus/platform/drivers/icnss2/22800000.qcom,icnss/wpss_boot
-    write /sys/bus/platform/drivers/icnss2/22800000.qcom,icnss/wpss_boot 1
-    wait /sys/class/net/wlan0 10
-    write /dev/kmsg "Interface wlan0 found"
-    setprop wifi.driver.ready true
-
-on property:sys.fox.wlan.up=1
-    # wpa_supplicant's Android ctrl_iface refuses a non-accessible control dir
-    # and crash-loops, so force the socket dir world-accessible (init's
-    # restrictive umask would otherwise leave it 0700).
-    mkdir /tmp/recovery 0777
-    mkdir /tmp/recovery/sockets 0777
-
-    # Ensure the QCA6490 firmware is reachable (modem partition). Harmless if the
-    # common init.recovery.qcom.rc already mounted it.
-    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
-
-    # Point the direct firmware loader at our config dir (also a ueventd dir).
-    write /sys/module/firmware_class/parameters/path /etc/firmware
-
-    # Assert fs_ready -> cnss2 cold-boots, host driver creates wlan0. Then wait
-    # up to 15s for the interface (replaces the shell sleep loop).
-    write /sys/kernel/cnss/fs_ready 1
-    wait /sys/class/net/wlan0 15
-
-    start wpa_supplicant
-
-    # Reset so the next tap is a fresh 0->1 transition that re-fires this block.
-    setprop sys.fox.wlan.up 0
-
-on property:sys.fox.wlan.up=1 && property:wifi.driver.ready=true
-    setprop sys.fox.wlan.up 0
-    mkdir /tmp/recovery 0777 root root
-    mkdir /tmp/recovery/sockets 0777 root root
-    start wpa_supplicant
-
-service wpa_supplicant /system/bin/wpa_supplicant -Dnl80211 -iwlan0 -dd -O/tmp/recovery/sockets -c/vendor/etc/wifi/wpa_supplicant.conf
-    disabled
-    seclabel u:r:recovery:s0
-
-service fox-wlan-ready /system/bin/sh -c "until test -e /sys/class/net/wlan0; do sleep 1; done; setprop wifi.driver.ready true"
+# Wait for actual WLAN interface registration.
+service fox-wlan-ready /system/bin/sh -c "until [ -e /sys/class/net/wlan0 ]; do sleep 1; done; setprop wifi.driver.ready true; setprop sys.fox.wlan.up 1"
     disabled
     oneshot
     user root
     group root
     seclabel u:r:recovery:s0
-#
+
+# Start supplicant only when wlan0 exists.
+on property:sys.fox.wlan.up=1 && property:wifi.driver.ready=true
+    write /dev/kmsg "[wlan] wlan0 ready; starting supplicant"
+    mkdir /tmp/recovery 0777 root root
+    mkdir /tmp/recovery/sockets 0777 root root
+    symlink /data/vendor/wifi/wpa/sockets/wlan0 /tmp/recovery/sockets/wlan0
+    start wpa_supplicant
+    setprop sys.fox.wlan.up 0
+
+service wpa_supplicant /system/bin/wpa_supplicant -Dnl80211 -iwlan0 -dd -c/data/vendor/wifi/wpa/wpa_supplicant.conf -O/data/vendor/wifi/wpa/sockets
+    disabled
+    seclabel u:r:recovery:s0
+
+# WPSS initialization script.
+service fox-wpss-setup /system/bin/sh /system/bin/wlan_wpss_setup.sh
+    disabled
+    oneshot
+    user root
+    group root
+    seclabel u:r:recovery:s0
+
