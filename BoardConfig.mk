@@ -114,3 +114,15 @@ BOARD_RECOVERY_IMAGE_PREPARE += sed -i 's/seclabel u:r:hal_fastboot_default:s0/s
 
 TW_POST_DECRYPT_MODULES := "cnss_prealloc.ko cnss_nl.ko wlan_firmware_service.ko cnss_utils.ko icnss2.ko rmnet_perf.ko rmnet_shs.ko rmnet_aps.ko rmnet_offload.ko rmnet_perf_tether.ko rmnet_wlan.ko rmnet_core.ko rmnet_ctl.ko gsim.ko ipam.ko qca_cld3_qca6750.ko"
 #
+# WLAN
+BOARD_WLAN_DEVICE := qcwcn
+WIFI_DRIVER_DEFAULT := qca_cld3
+WIFI_DRIVER_STATE_CTRL_PARAM := "/dev/wlan"
+WIFI_DRIVER_STATE_OFF := "OFF"
+WIFI_DRIVER_STATE_ON := "ON"
+
+WIFI_FEATURE_HOSTAPD_11AX := true
+BOARD_HOSTAPD_DRIVER := NL80211
+
+WIFI_FEATURE_SUPPLICANT_11AX := true
+BOARD_WPA_SUPPLICANT_DRIVER := NL80211 

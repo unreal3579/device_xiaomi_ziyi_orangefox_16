@@ -65,3 +65,10 @@ PRODUCT_COPY_FILES += \
 # some OrangeFox-specific settings
 $(call inherit-product, $(DEVICE_PATH)/fox_ziyi.mk)
 #
+# WLAN related binaries may expect configuration to be elsewhere    
+BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p \
+    "$(TARGET_RECOVERY_ROOT_OUT)/vendor/firmware/wlan/qca_cld/qca6750" \
+    "$(TARGET_RECOVERY_ROOT_OUT)/odm/firmware/wlan/qca_cld/qca6750";
+BOARD_ROOT_EXTRA_SYMLINKS += \
+    /vendor/etc/wifi/qca6750/WCNSS_qcom_cfg.ini:/vendor/firmware/wlan/qca_cld/qca6750/WCNSS_qcom_cfg.ini \
+    /vendor/etc/wifi/qca6750/WCNSS_qcom_cfg.ini:/odm/firmware/wlan/qca_cld/qca6750/WCNSS_qcom_cfg.ini
