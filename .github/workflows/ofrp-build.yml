@@ -128,9 +128,14 @@ jobs:
       if: github.event.inputs.FOX_BRANCH == 'fox_16.0_wifidev'
       run: |
         cd bootable/recovery
-        git remote -v
+        orig=$(git rev-parse HEAD)
         git fetch --depth=1 https://gitlab.com/OrangeFox/bootable/Recovery.git fox_16.0_wifidev
+        echo "== diff libtar: fox_16.0 vs wifidev =="
+        git diff --stat "$orig" FETCH_HEAD -- libtar || true
         git checkout -B fox_16.0_wifidev FETCH_HEAD
+        # libtar из wifidev не совпадает с system/vold манифеста, берём из fox_16.0
+        git checkout "$orig" -- libtar
+        git status --short | head
         git log -1 --oneline
       working-directory: workspace
 
