@@ -22,7 +22,7 @@
 COMMON_SOC := sm84xx
 
 # Define hardware platform
-PRODUCT_PLATFORM := parrot
+PRODUCT_PLATFORM := taro
 
 #
 #
