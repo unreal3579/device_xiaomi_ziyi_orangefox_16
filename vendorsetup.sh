@@ -79,7 +79,8 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export FOX_USE_DATE_BINARY=1
 	export FOX_USE_BUSYBOX_BINARY=1
 	export FOX_SETTINGS_ROOT_DIRECTORY=/data/recovery
-	export FOX_MISCELLANEOUS_ROOT_DIRECTORY=/sdcard
+	export FOX_MISCELLANEOUS_ROOT_DIRECTORY=/data/recovery
+	export TW_BACKUP_EXCLUSIONS=/sdcard/Fox,/data/media/0/Fox,/data/recovery
 
 	# early settings
 	export FOX_ALLOW_EARLY_SETTINGS_LOAD=1
